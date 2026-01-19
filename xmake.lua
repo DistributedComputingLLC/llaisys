@@ -109,14 +109,26 @@ target("llaisys")
     set_installdir(".")
 
     
-    after_install(function (target)
-        -- copy shared library to python package
-        print("Copying llaisys to python/llaisys/libllaisys/ ..")
-        if is_plat("windows") then
-            os.cp("bin/*.dll", "python/llaisys/libllaisys/")
-        end
-        if is_plat("linux") then
-            os.cp("lib/*.so", "python/llaisys/libllaisys/")
-        end
+    after_install(function (target)  
+        -- copy shared library to python package  
+        print("Copying llaisys to python/llaisys/libllaisys/ ..")  
+        if is_plat("windows") then  
+            os.cp("bin/*.dll", "python/llaisys/libllaisys/")  
+        elseif is_plat("linux") then  
+            os.cp("lib/*.so", "python/llaisys/libllaisys/")  
+        elseif is_plat("macosx") then  
+            -- Get the actual built file path  
+            local target_file = target:targetfile()  
+              
+            -- Copy to local python directory (for pip install)  
+            os.cp(target_file, "python/llaisys/libllaisys/llaisys.dylib")  
+              
+            -- Also copy directly to pyenv site-packages if it exists  
+            local pyenv_path = os.getenv("HOME") .. "/.pyenv/versions/3.9.18/lib/python3.9/site-packages/llaisys/libllaisys/"  
+            if os.isdir(pyenv_path) then  
+                print("Also copying to pyenv site-packages: " .. pyenv_path)  
+                os.cp(target_file, pyenv_path .. "llaisys.dylib")  
+            end  
+        end  
     end)
 target_end()

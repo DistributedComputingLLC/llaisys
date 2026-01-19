@@ -12,10 +12,14 @@ using tensor_t = std::shared_ptr<Tensor>;
 
 // 张量元数据结构
 // 包含描述张量的所有元信息，但不包含实际数据
+// vector 动态数组
+// size_t 无符号整数类型，用于表示大小
 struct TensorMeta {
     llaisysDataType_t dtype;           // 数据类型（如 float32, int32 等）
     std::vector<size_t> shape;         // 形状：各维度的大小，如 [2, 3, 4]
-    std::vector<ptrdiff_t> strides;    // 步幅：每个维度移动一个位置时跳过的元素数
+    std::vector<ptrdiff_t> strides;    // 步幅：每个维度移动一个位置时跳过的元素数，不是字节数
+                                       // 例如对于形状 [2, 3, 4] 的张量，步幅为 [12, 4, 1]
+                                       // 这是行优先（row-major）存储顺序，C/C++ 的默认方式
 };
 
 // Tensor 类：深度学习框架的核心数据结构

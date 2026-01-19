@@ -42,7 +42,7 @@ tensor_t Tensor::create(const std::vector<size_t> &shape,
     size_t stride = 1;
     // 从最后一维向前遍历，最后一维步幅为 1（连续存储）
     for (size_t i = 1; i <= ndim_; i++) {
-        strides[ndim_ - i] = stride;  // 设置当前维度的步幅
+        strides[ndim_ - i] = stride;  // 设置当前维度的步幅，copy by value
         stride *= shape[ndim_ - i];   // 累乘，计算上一维的步幅
     }
     
